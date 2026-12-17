@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS personal (
   ingreso TEXT DEFAULT '', baja TEXT DEFAULT '', dni TEXT DEFAULT '', cuil TEXT DEFAULT '',
   nacimiento TEXT DEFAULT '', telefono TEXT DEFAULT '', email TEXT DEFAULT '',
   domicilio TEXT DEFAULT '', emergencia TEXT DEFAULT '', notas TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS auditoria (id INTEGER PRIMARY KEY, fecha TEXT NOT NULL, accion TEXT NOT NULL, detalle TEXT DEFAULT '');
 `);
 if (!db.prepare('SELECT count(*) n FROM puestos').get().n) {
   const ins = db.prepare('INSERT INTO puestos (nombre, area) VALUES (?, ?)');

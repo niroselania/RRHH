@@ -1,39 +1,60 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RRHH · Personal</title><link rel="stylesheet" href="style.css">
+<title>Patagonia · Personas</title><link rel="stylesheet" href="style.css">
+<body>
 <form id="login" hidden>
-  <h1>RRHH</h1><p>Base de personal</p>
-  <input type="password" id="pass" placeholder="Clave" required>
-  <button>Entrar</button><div class="err" id="loginErr"></div>
+  <div class="login-hero"><span class="brand">patagonia</span><h1>Personas</h1><p>Base de personal de Patagonia Argentina</p></div>
+  <div class="login-box">
+    <label>Clave de acceso<input type="password" id="pass" autocomplete="current-password" required></label>
+    <button class="pill">Entrar</button><div class="err" id="loginErr" role="alert"></div>
+  </div>
 </form>
 <div id="app" hidden>
-  <header><strong>RRHH</strong>
+  <div class="topbar"><span><b>Personas</b> · RRHH</span><span class="topmsg">Uso interno · Datos confidenciales</span></div>
+  <header>
     <nav><button data-tab="personal" class="on">Personal</button><button data-tab="puestos">Puestos</button></nav>
-    <button id="logout" class="ghost">Salir</button></header>
+    <span class="brand">patagonia</span>
+    <div class="hright">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar nombre, puesto, DNI…"></label>
+      <button id="logout" class="link">Salir</button>
+    </div>
+  </header>
+  <section class="hero"><div><h1 id="heroTitle">Nuestra gente</h1><p id="heroSub">Las personas detrás de cada aventura.</p></div></section>
   <main id="personal">
     <div class="stats" id="stats"></div>
-    <div class="bar">
-      <input id="q" type="search" placeholder="Buscar nombre, puesto, DNI…">
-      <select id="fArea"></select><select id="fLocal"></select>
-      <select id="fEstado"><option>Activo</option><option>Baja</option><option value="">Todos</option></select>
-      <span class="sp"></span>
-      <label class="btn ghost">Importar Excel<input type="file" id="file" accept=".xlsx" hidden></label>
-      <a class="btn ghost" href="/api/export">Exportar</a>
-      <button id="new">+ Nueva persona</button>
+    <div class="panels">
+      <div class="panel"><h3>Cumpleaños próximos</h3><ul id="cumples"></ul></div>
+      <div class="panel"><h3>Aniversarios del mes</h3><ul id="anivs"></ul></div>
+      <div class="panel"><h3>Por área</h3><div id="porArea"></div></div>
     </div>
-    <div class="scroll"><table><thead><tr><th>Nombre</th><th>Puesto</th><th>Área</th><th>Local</th><th>Modalidad</th><th>Reporta a</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="bar">
+      <div class="chips" id="fEstado" role="group" aria-label="Estado">
+        <button data-v="Activo" class="on">Activos</button><button data-v="Baja">Bajas</button><button data-v="">Todos</button></div>
+      <select id="fArea" aria-label="Área"></select><select id="fLocal" aria-label="Local"></select>
+      <span class="sp"></span>
+      <label class="pill ghost">Importar Excel<input type="file" id="file" accept=".xlsx" hidden></label>
+      <a class="pill ghost" href="/api/export">Exportar</a>
+      <button id="new" class="pill">+ Nueva persona</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="scroll"><table><thead><tr>
+      <th data-k="apellido">Nombre</th><th data-k="puesto">Puesto</th><th data-k="area">Área</th><th data-k="local">Local</th>
+      <th data-k="modalidad">Modalidad</th><th data-k="ingreso">Antigüedad</th><th data-k="estado">Estado</th></tr></thead><tbody id="rows"></tbody></table></div>
     <p class="empty" id="empty" hidden>No hay personas para mostrar.</p>
   </main>
   <main id="puestos" hidden>
     <form class="bar" id="addPuesto">
       <input name="nombre" placeholder="Nuevo puesto" required>
       <input name="area" placeholder="Área" list="areas" required><datalist id="areas"></datalist>
-      <button>Agregar</button></form>
+      <button class="pill">Agregar</button></form>
     <div class="grid" id="puestosList"></div>
   </main>
+  <footer class="foot"><span class="brand">patagonia</span><span>Estamos en el negocio para salvar nuestro planeta hogar.</span></footer>
 </div>
 <dialog id="dlg"><form id="ficha">
-  <h2 id="dlgTitle"></h2>
+  <div class="dhead"><span class="av big" id="dlgAv"></span><div><h2 id="dlgTitle"></h2><small id="dlgSub"></small></div>
+    <button type="button" class="x" id="close" aria-label="Cerrar">✕</button></div>
   <h3>Laboral</h3><div class="f">
     <label>Nombre *<input name="nombre" required></label><label>Apellido<input name="apellido"></label>
     <label>Puesto<select name="puesto"></select></label><label>Área<input name="area" list="areas"></label>
@@ -44,15 +65,17 @@
     <label>Fecha de ingreso<input type="date" name="ingreso"></label><label>Fecha de baja<input type="date" name="baja"></label>
   </div>
   <h3>Personal</h3><div class="f">
-    <label>DNI<input name="dni"></label><label>CUIL<input name="cuil"></label>
-    <label>Fecha de nacimiento<input type="date" name="nacimiento"></label><label>Teléfono<input name="telefono"></label>
-    <label>Email<input name="email"></label><label>Domicilio<input name="domicilio"></label>
+    <label>DNI<input name="dni" inputmode="numeric" pattern="\d{7,8}" title="7 u 8 números, sin puntos"></label>
+    <label>CUIL<input name="cuil" pattern="\d{2}-?\d{7,8}-?\d" title="Ej: 20-12345678-3"></label>
+    <label>Fecha de nacimiento<input type="date" name="nacimiento"></label><label>Teléfono<input name="telefono" type="tel"></label>
+    <label>Email<input name="email" type="email"></label><label>Domicilio<input name="domicilio"></label>
     <label class="w">Contacto de emergencia<input name="emergencia"></label>
     <label class="w">Notas<textarea name="notas" rows="3"></textarea></label>
   </div>
   <datalist id="locales"><option>Oficina</option><option>Buenos Aires</option><option>Bariloche</option></datalist>
   <datalist id="gente"></datalist>
-  <footer><button type="button" class="danger" id="del">Eliminar</button><span class="sp"></span>
-    <button type="button" class="ghost" id="cancel">Cancelar</button><button>Guardar</button></footer>
+  <div class="dfoot"><button type="button" class="pill danger" id="del">Eliminar</button><span class="sp"></span>
+    <button type="button" class="pill ghost" id="cancel">Cancelar</button><button class="pill">Guardar</button></div>
 </form></dialog>
-<script src="app.js"></script></html>
+<div id="toasts" aria-live="polite"></div>
+<script src="app.js"></script></body></html>
