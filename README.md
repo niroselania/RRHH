@@ -22,3 +22,9 @@ Node 22 + Express + SQLite, en un contenedor.
 - Seguridad: bloqueo de 15 minutos tras 5 claves incorrectas, cabeceras de seguridad y sin caché en datos.
 - Registro de cambios (tabla `auditoria`, consulta en `/api/auditoria`): altas, ediciones, bajas, importaciones y exportaciones.
 - Importación de Excel más rápida en planillas grandes.
+
+## Novedades v1.2
+- Pestaña **Organigrama**: se arma sola con el campo "Reporta a". Vista "Por equipos" (navegás de jefe en jefe) y vista "Completo" (árbol).
+- **Fotos**: en la ficha, tocá el círculo para cargar o cambiar la foto. "Cargar fotos" sube muchas de una vez: cada archivo se tiene que llamar como la persona (ej. `Ana Pérez.jpg`).
+- **Organigrama oficial**: botón para subir el .pptx o .pdf oficial y que todos lo descarguen desde la app.
+- Las fotos y el archivo oficial quedan en el volumen `rrhh-data`, no en el repositorio.

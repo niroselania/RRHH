@@ -59,7 +59,8 @@ const log = (accion, detalle) => db.prepare('INSERT INTO auditoria (fecha, accio
   .run(new Date().toISOString(), accion, detalle);
 app.get('/api/auditoria', (req, res) => res.json(db.prepare('SELECT * FROM auditoria ORDER BY id DESC LIMIT 200').all()));
 app.get('/api/personal', (req, res) =>
-  res.json(db.prepare('SELECT * FROM personal ORDER BY apellido COLLATE NOCASE, nombre').all()));
+  res.json(db.prepare(`SELECT p.*, f.v AS foto FROM personal p LEFT JOIN fotos f ON f.id = p.id
+    ORDER BY p.apellido COLLATE NOCASE, p.nombre`).all()));
 app.post('/api/personal', (req, res) => {
   const p = clean(req.body);
   if (!p.nombre) return res.status(400).json({ error: 'El nombre es obligatorio' });
@@ -78,7 +79,8 @@ app.put('/api/personal/:id', (req, res) => {
 app.delete('/api/personal/:id', (req, res) => {
   const old = db.prepare('SELECT nombre, apellido FROM personal WHERE id=?').get(req.params.id);
   if (old) log('eliminación', `${old.nombre} ${old.apellido}`);
-  db.prepare('DELETE FROM personal WHERE id=?').run(req.params.id); res.json({ ok: true });
+  db.prepare('DELETE FROM personal WHERE id=?').run(req.params.id);
+  db.prepare('DELETE FROM fotos WHERE id=?').run(req.params.id); res.json({ ok: true });
 });
 
 app.get('/api/puestos', (req, res) => res.json(db.prepare('SELECT * FROM puestos ORDER BY area, id').all()));
@@ -143,5 +145,55 @@ app.post('/api/import', upload.single('file'), async (req, res) => {
   res.json({ nuevos, actualizados });
 });
 
+// ---------- Fotos ----------
+const TIPOS = { 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 };
+const upFoto = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3e6, files: 500 } });
+const guardarFoto = (id, f) => db.prepare(`INSERT INTO fotos (id, tipo, data, v) VALUES (?, ?, ?, ?)
+  ON CONFLICT(id) DO UPDATE SET tipo=excluded.tipo, data=excluded.data, v=excluded.v`).run(id, f.mimetype, f.buffer, Date.now());
+const nombreArchivo = raw => { const u = Buffer.from(raw, 'latin1').toString('utf8'); return u.includes('\ufffd') ? raw : u; };
+const normNombre = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+app.get('/api/fotos/:id', (req, res) => {
+  const f = db.prepare('SELECT tipo, data FROM fotos WHERE id=?').get(req.params.id);
+  if (!f) return res.status(404).json({ error: 'Sin foto' });
+  res.set({ 'Content-Type': f.tipo, 'Cache-Control': 'private, max-age=86400' }).send(Buffer.from(f.data));
+});
+app.post('/api/fotos/:id', upFoto.single('file'), (req, res) => {
+  if (!req.file || !TIPOS[req.file.mimetype]) return res.status(400).json({ error: 'La foto tiene que ser JPG, PNG o WEBP' });
+  const p = db.prepare('SELECT nombre, apellido FROM personal WHERE id=?').get(req.params.id);
+  if (!p) return res.status(404).json({ error: 'No existe esa ficha' });
+  guardarFoto(req.params.id, req.file); log('foto', `${p.nombre} ${p.apellido}`); res.json({ ok: true });
+});
+app.delete('/api/fotos/:id', (req, res) => { db.prepare('DELETE FROM fotos WHERE id=?').run(req.params.id); res.json({ ok: true }); });
+// Carga masiva: cada archivo se llama "Nombre Apellido.jpg"
+app.post('/api/fotos', upFoto.array('files', 500), (req, res) => {
+  const gente = new Map(db.prepare('SELECT id, nombre, apellido FROM personal').all()
+    .map(p => [normNombre(p.nombre + ' ' + p.apellido), p.id]));
+  let asignadas = 0; const sinCoincidencia = [];
+  for (const f of req.files || []) {
+    const nombre = nombreArchivo(f.originalname).replace(/\.[^.]+$/, '');
+    const id = gente.get(normNombre(nombre));
+    if (id && TIPOS[f.mimetype]) { guardarFoto(id, f); asignadas++; } else sinCoincidencia.push(nombre);
+  }
+  log('fotos', `${asignadas} asignadas`); res.json({ asignadas, sinCoincidencia });
+});
+
+// ---------- Organigrama oficial (archivo para descargar) ----------
+const orgMeta = path.join(dir, 'organigrama.json');
+const upOrg = multer({ storage: multer.memoryStorage(), limits: { fileSize: 40e6 } });
+app.get('/api/organigrama', (req, res) => res.json(fs.existsSync(orgMeta) ? JSON.parse(fs.readFileSync(orgMeta)) : null));
+app.post('/api/organigrama', upOrg.single('file'), (req, res) => {
+  const nombre = req.file && nombreArchivo(req.file.originalname);
+  if (!nombre || !/\.(pptx|pdf)$/i.test(nombre)) return res.status(400).json({ error: 'Subí el organigrama en .pptx o .pdf' });
+  fs.writeFileSync(path.join(dir, 'organigrama.bin'), req.file.buffer);
+  const meta = { nombre, tipo: req.file.mimetype, tam: req.file.size, fecha: new Date().toISOString() };
+  fs.writeFileSync(orgMeta, JSON.stringify(meta)); log('organigrama', nombre); res.json(meta);
+});
+app.get('/api/organigrama/archivo', (req, res) => {
+  if (!fs.existsSync(orgMeta)) return res.status(404).json({ error: 'Todavía no se subió el organigrama' });
+  const m = JSON.parse(fs.readFileSync(orgMeta));
+  res.set('Content-Type', m.tipo); res.attachment(m.nombre); res.sendFile(path.join(dir, 'organigrama.bin'));
+});
+
+app.use((err, req, res, next) => res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'El archivo es demasiado grande' : 'No se pudo procesar el pedido' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.listen(process.env.PORT || 3000, () => console.log('RRHH escuchando en', process.env.PORT || 3000));

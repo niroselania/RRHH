@@ -12,7 +12,7 @@
 <div id="app" hidden>
   <div class="topbar"><span><b>Personas</b> · RRHH</span><span class="topmsg">Uso interno · Datos confidenciales</span></div>
   <header>
-    <nav><button data-tab="personal" class="on">Personal</button><button data-tab="puestos">Puestos</button></nav>
+    <nav><button data-tab="personal" class="on">Personal</button><button data-tab="organigrama">Organigrama</button><button data-tab="puestos">Puestos</button></nav>
     <span class="brand">patagonia</span>
     <div class="hright">
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -33,6 +33,7 @@
         <button data-v="Activo" class="on">Activos</button><button data-v="Baja">Bajas</button><button data-v="">Todos</button></div>
       <select id="fArea" aria-label="Área"></select><select id="fLocal" aria-label="Local"></select>
       <span class="sp"></span>
+      <label class="pill ghost" title="Elegí varias fotos a la vez. Cada archivo tiene que llamarse como la persona, por ejemplo: Ana Pérez.jpg">Cargar fotos<input type="file" id="fotos" accept="image/*" multiple hidden></label>
       <label class="pill ghost">Importar Excel<input type="file" id="file" accept=".xlsx" hidden></label>
       <a class="pill ghost" href="/api/export">Exportar</a>
       <button id="new" class="pill">+ Nueva persona</button>
@@ -42,6 +43,17 @@
       <th data-k="apellido">Nombre</th><th data-k="puesto">Puesto</th><th data-k="area">Área</th><th data-k="local">Local</th>
       <th data-k="modalidad">Modalidad</th><th data-k="ingreso">Antigüedad</th><th data-k="estado">Estado</th></tr></thead><tbody id="rows"></tbody></table></div>
     <p class="empty" id="empty" hidden>No hay personas para mostrar.</p>
+  </main>
+  <main id="organigrama" hidden>
+    <div class="bar">
+      <div class="chips" id="orgVista" role="group" aria-label="Vista">
+        <button data-v="equipo" class="on">Por equipos</button><button data-v="completo">Completo</button></div>
+      <span class="sp"></span>
+      <div class="oficial" id="oficial"></div>
+      <label class="pill ghost">Subir organigrama oficial<input type="file" id="orgFile" accept=".pptx,.pdf" hidden></label>
+    </div>
+    <div class="crumbs" id="crumbs" aria-label="Ruta"></div>
+    <div id="orgView"></div>
   </main>
   <main id="puestos" hidden>
     <form class="bar" id="addPuesto">
@@ -53,7 +65,8 @@
   <footer class="foot"><span class="brand">patagonia</span><span>Estamos en el negocio para salvar nuestro planeta hogar.</span></footer>
 </div>
 <dialog id="dlg"><form id="ficha">
-  <div class="dhead"><span class="av big" id="dlgAv"></span><div><h2 id="dlgTitle"></h2><small id="dlgSub"></small></div>
+  <div class="dhead"><label class="fotobox" id="fotoBox" title="Cambiar foto"><span class="av big" id="dlgAv"></span>
+    <input type="file" id="fotoFile" accept="image/jpeg,image/png,image/webp" hidden></label><div><h2 id="dlgTitle"></h2><small id="dlgSub"></small><br><button type="button" class="link small" id="quitarFoto">Quitar foto</button></div>
     <button type="button" class="x" id="close" aria-label="Cerrar">✕</button></div>
   <h3>Laboral</h3><div class="f">
     <label>Nombre *<input name="nombre" required></label><label>Apellido<input name="apellido"></label>
