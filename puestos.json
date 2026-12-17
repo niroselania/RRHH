@@ -1,0 +1,10 @@
+{
+  "Dirección": ["Country Manager", "Strategy & Planning Director"],
+  "Operaciones y Finanzas": ["Operations & Finance Director", "IT Coordinator", "People, Culture & Justice Specialist"],
+  "Administración": ["Finance Manager", "Administration Manager", "Administration Analyst", "Administration Assistant"],
+  "Operaciones y Logística": ["Operations Manager", "Logistics & Inventory Manager", "Operations Analyst", "Distribution Analyst"],
+  "Marketing": ["Marketing Director", "Digital MKT & Comms Coord", "Marketplace Experience Analyst", "Brand Coordinator", "Circularity Assistant"],
+  "Comercial": ["Commercial Director", "E-Commerce Manager", "E-Commerce Analyst", "Wholesale Manager", "Wholesale Sales Rep", "CS Assistant", "Retail Coordinator", "Demand Planner", "Product Manager", "Business Analyst", "Bariloche Hub Manager"],
+  "Customer Service": ["Customer Service Manager", "Customer Service Assistant"],
+  "Retail": ["Store Leader", "Sales Associate", "PT Sales Associate", "Eventual"]
+}

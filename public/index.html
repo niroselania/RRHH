@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RRHH · Personal</title><link rel="stylesheet" href="style.css">
+<form id="login" hidden>
+  <h1>RRHH</h1><p>Base de personal</p>
+  <input type="password" id="pass" placeholder="Clave" required>
+  <button>Entrar</button><div class="err" id="loginErr"></div>
+</form>
+<div id="app" hidden>
+  <header><strong>RRHH</strong>
+    <nav><button data-tab="personal" class="on">Personal</button><button data-tab="puestos">Puestos</button></nav>
+    <button id="logout" class="ghost">Salir</button></header>
+  <main id="personal">
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Buscar nombre, puesto, DNI…">
+      <select id="fArea"></select><select id="fLocal"></select>
+      <select id="fEstado"><option>Activo</option><option>Baja</option><option value="">Todos</option></select>
+      <span class="sp"></span>
+      <label class="btn ghost">Importar Excel<input type="file" id="file" accept=".xlsx" hidden></label>
+      <a class="btn ghost" href="/api/export">Exportar</a>
+      <button id="new">+ Nueva persona</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Nombre</th><th>Puesto</th><th>Área</th><th>Local</th><th>Modalidad</th><th>Reporta a</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="empty" id="empty" hidden>No hay personas para mostrar.</p>
+  </main>
+  <main id="puestos" hidden>
+    <form class="bar" id="addPuesto">
+      <input name="nombre" placeholder="Nuevo puesto" required>
+      <input name="area" placeholder="Área" list="areas" required><datalist id="areas"></datalist>
+      <button>Agregar</button></form>
+    <div class="grid" id="puestosList"></div>
+  </main>
+</div>
+<dialog id="dlg"><form id="ficha">
+  <h2 id="dlgTitle"></h2>
+  <h3>Laboral</h3><div class="f">
+    <label>Nombre *<input name="nombre" required></label><label>Apellido<input name="apellido"></label>
+    <label>Puesto<select name="puesto"></select></label><label>Área<input name="area" list="areas"></label>
+    <label>Local<input name="local" list="locales"></label>
+    <label>Modalidad<select name="modalidad"><option></option><option>Full time</option><option>Part time</option><option>Eventual</option></select></label>
+    <label>Reporta a<input name="jefe" list="gente"></label>
+    <label>Estado<select name="estado"><option>Activo</option><option>Baja</option></select></label>
+    <label>Fecha de ingreso<input type="date" name="ingreso"></label><label>Fecha de baja<input type="date" name="baja"></label>
+  </div>
+  <h3>Personal</h3><div class="f">
+    <label>DNI<input name="dni"></label><label>CUIL<input name="cuil"></label>
+    <label>Fecha de nacimiento<input type="date" name="nacimiento"></label><label>Teléfono<input name="telefono"></label>
+    <label>Email<input name="email"></label><label>Domicilio<input name="domicilio"></label>
+    <label class="w">Contacto de emergencia<input name="emergencia"></label>
+    <label class="w">Notas<textarea name="notas" rows="3"></textarea></label>
+  </div>
+  <datalist id="locales"><option>Oficina</option><option>Buenos Aires</option><option>Bariloche</option></datalist>
+  <datalist id="gente"></datalist>
+  <footer><button type="button" class="danger" id="del">Eliminar</button><span class="sp"></span>
+    <button type="button" class="ghost" id="cancel">Cancelar</button><button>Guardar</button></footer>
+</form></dialog>
+<script src="app.js"></script></html>

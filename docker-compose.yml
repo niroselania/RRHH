@@ -1,0 +1,14 @@
+services:
+  rrhh:
+    build: .
+    container_name: rrhh-app
+    restart: unless-stopped
+    ports:
+      - "${RRHH_PORT:-8095}:3000"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Definir ADMIN_PASSWORD}
+    volumes:
+      - rrhh-data:/data
+
+volumes:
+  rrhh-data:
